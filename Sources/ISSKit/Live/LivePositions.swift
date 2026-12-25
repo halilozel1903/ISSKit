@@ -35,8 +35,8 @@ public struct LivePositions: AsyncSequence, Sendable {
         self.client = client
         self.satelliteID = satelliteID
         self.units = units
-        self.interval = max(interval, client.configuration.minimumRequestInterval, 0)
-        self.maxConsecutiveFailures = max(1, maxConsecutiveFailures)
+        self.interval = Swift.max(interval, client.configuration.minimumRequestInterval, 0)
+        self.maxConsecutiveFailures = Swift.max(1, maxConsecutiveFailures)
         self.sleep = sleep
     }
 
@@ -66,7 +66,7 @@ public struct LivePositions: AsyncSequence, Sendable {
                         throw error
                     }
                     // Wait longer after each failure, at least 5 seconds after a 429.
-                    let wait = max(sequence.interval * Double(failures), error.isRateLimited ? 5 : 0)
+                    let wait = Swift.max(sequence.interval * Double(failures), error.isRateLimited ? 5 : 0)
                     guard await pause(wait) else { return nil }
                 }
             }
