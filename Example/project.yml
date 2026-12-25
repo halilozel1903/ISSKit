@@ -1,0 +1,71 @@
+name: ISSKitDemo
+options:
+  bundleIdPrefix: io.github.halilozel1903
+  deploymentTarget:
+    macOS: "14.0"
+    tvOS: "17.0"
+packages:
+  ISSKit:
+    path: ..
+targets:
+  ISSTrackerMac:
+    type: application
+    platform: macOS
+    sources:
+      - Shared
+      - Mac
+    dependencies:
+      - package: ISSKit
+        product: ISSKit
+      - sdk: MapKit.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.halilozel1903.ISSTrackerMac
+        PRODUCT_NAME: ISSTrackerMac
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ISS Tracker
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Halil Özel"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_IDENTITY: "-"
+  ISSTrackerTV:
+    type: application
+    platform: tvOS
+    sources:
+      - Shared
+      - TV
+    dependencies:
+      - package: ISSKit
+        product: ISSKit
+      - sdk: MapKit.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.halilozel1903.ISSTrackerTV
+        PRODUCT_NAME: ISSTrackerTV
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ISS Tracker
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        # No asset catalog: a tvOS icon needs a layered App Icon & Top Shelf brand assets set,
+        # which a demo does not need, so the app builds without an icon.
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "3"
+schemes:
+  ISSTrackerMac:
+    build:
+      targets:
+        ISSTrackerMac: all
+    run:
+      config: Debug
+  ISSTrackerTV:
+    build:
+      targets:
+        ISSTrackerTV: all
+    run:
+      config: Debug

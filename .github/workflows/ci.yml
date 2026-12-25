@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    name: Swift tests (macOS)
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select the newest stable Xcode 27
+        run: |
+          xcode=$(for app in /Applications/Xcode_27*.app; do realpath "$app"; done | grep -viE 'beta|candidate' | sort -uV | tail -n 1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test
+
+  test:
+    name: Tests (${{ matrix.platform }})
+    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [tvOS, iOS]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select the newest stable Xcode 27
+        run: |
+          xcode=$(for app in /Applications/Xcode_27*.app; do realpath "$app"; done | grep -viE 'beta|candidate' | sort -uV | tail -n 1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Build & test on ${{ matrix.platform }} Simulator
+        run: bash scripts/test.sh ${{ matrix.platform }}
+
+  example:
+    name: Example apps
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select the newest stable Xcode 27
+        run: |
+          xcode=$(for app in /Applications/Xcode_27*.app; do realpath "$app"; done | grep -viE 'beta|candidate' | sort -uV | tail -n 1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Install XcodeGen
+        run: which xcodegen || brew install xcodegen
+      - name: Install tvOS platform if missing
+        run: |
+          if ! xcrun simctl list runtimes available | grep -q tvOS; then
+            xcodebuild -downloadPlatform tvOS
+          fi
+      - name: Generate project
+        working-directory: Example
+        run: xcodegen generate
+      - name: Build for macOS
+        run: |
+          xcodebuild build \
+            -project Example/ISSKitDemo.xcodeproj \
+            -scheme ISSTrackerMac \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Build for tvOS Simulator
+        run: |
+          xcodebuild build \
+            -project Example/ISSKitDemo.xcodeproj \
+            -scheme ISSTrackerTV \
+            -destination 'generic/platform=tvOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+  xcode-26:
+    name: Builds with Xcode 26
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: swift build
+
+  screenshots:
+    name: README screenshots
+    if: github.event_name != 'pull_request'
+    needs: [swift, test, example]
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select the newest stable Xcode 27
+        run: |
+          xcode=$(for app in /Applications/Xcode_27*.app; do realpath "$app"; done | grep -viE 'beta|candidate' | sort -uV | tail -n 1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Install XcodeGen
+        run: which xcodegen || brew install xcodegen
+      - name: Generate project
+        working-directory: Example
+        run: xcodegen generate
+      - name: Check the live API
+        run: |
+          # Only log lines: the capture steps below fail on their own when the API is down.
+          curl -sS -A "ISSKit-CI/1.0" -w "\nsatellites/25544: HTTP %{http_code}\n" \
+            "https://api.wheretheiss.at/v1/satellites/25544" || true
+      # The live ISS position, ground track, time zone lookup and TLE from Where the ISS at? on
+      # Apple Maps imagery; writes mac-tracker.png and mac-details.png.
+      - name: Capture Mac screenshots
+        run: bash scripts/screenshots-mac.sh ISSTrackerMac tracker details
+      # The live ISS on Apple Maps; writes tv-tracker.png and tv-groundtrack.png.
+      - name: Capture Apple TV screenshots
+        run: >-
+          bash scripts/screenshots.sh ISSKitDemo
+          --tv ISSTrackerTV io.github.halilozel1903.ISSTrackerTV tracker groundtrack
+      - name: Commit screenshots
+        run: bash scripts/commit-screenshots.sh
