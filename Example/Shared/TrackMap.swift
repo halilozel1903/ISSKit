@@ -61,6 +61,7 @@ struct TrackMapView {
     /// Called when the framing changes, before new tiles load.
     var onFramingChanged: @MainActor () -> Void = {}
 
+    @MainActor
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
