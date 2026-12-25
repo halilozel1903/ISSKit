@@ -128,7 +128,7 @@ struct LiveSection: View {
             }
 
             Card(title: "Below the ISS") {
-                BelowView()
+                BelowView(showsTitle: false)
             }
         }
     }

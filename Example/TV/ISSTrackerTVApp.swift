@@ -288,24 +288,28 @@ struct TVGroundTrackBar: View {
     @Environment(TrackerStore.self) private var store
 
     var body: some View {
-        HStack(alignment: .top, spacing: 50) {
+        HStack(alignment: .top, spacing: 28) {
             if let position = store.position {
-                TVStat(symbol: "arrow.up.to.line", label: "Altitude", value: Format.altitude(position), detail: nil)
-                TVStat(symbol: "speedometer", label: "Speed", value: Format.speed(position), detail: Format.speedPerSecond(position))
-                TVStat(
-                    symbol: Format.sunlightSymbol(position.visibility),
-                    label: "Sunlight",
-                    value: Format.sunlight(position.visibility),
-                    detail: Format.sunlightDetail(position.visibility),
-                    tint: position.isSunlit ? Theme.accent : Theme.eclipse
-                )
-                if let sun = position.solarCoordinate {
-                    TVStat(symbol: "sun.max.fill", label: "Sun overhead", value: Format.latitude(sun.latitude), detail: Format.longitude(sun.longitude), tint: .yellow)
+                Group {
+                    TVStat(symbol: "arrow.up.to.line", label: "Altitude", value: Format.altitude(position), detail: nil)
+                    TVStat(symbol: "speedometer", label: "Speed", value: Format.speed(position), detail: Format.speedPerSecond(position))
+                    TVStat(
+                        symbol: Format.sunlightSymbol(position.visibility),
+                        label: "Sunlight",
+                        value: Format.sunlight(position.visibility),
+                        detail: Format.sunlightDetail(position.visibility),
+                        tint: position.isSunlit ? Theme.accent : Theme.eclipse
+                    )
+                    if let sun = position.solarCoordinate {
+                        TVStat(symbol: "sun.max.fill", label: "Sun overhead", value: Format.latitude(sun.latitude), detail: Format.longitude(sun.longitude), tint: .yellow)
+                    }
                 }
+                // Every value keeps its full width; the place on the right takes what is left.
+                .fixedSize(horizontal: true, vertical: false)
             }
             Spacer(minLength: 0)
             BelowView(large: true)
-                .frame(width: 440, alignment: .leading)
+                .frame(maxWidth: 400, alignment: .leading)
         }
         .padding(.horizontal, 36)
         .padding(.vertical, 26)

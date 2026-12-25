@@ -25,7 +25,7 @@ struct MacRootView: View {
             MacSidebar(tab: $tab)
                 .navigationSplitViewColumnWidth(min: 300, ideal: 330, max: 380)
         } detail: {
-            ZStack(alignment: .bottom) {
+            ZStack(alignment: .bottomTrailing) {
                 TrackMapView(
                     content: mapContent,
                     framing: framing,

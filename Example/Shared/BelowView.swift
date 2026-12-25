@@ -4,13 +4,17 @@ import SwiftUI
 /// The country (with its flag) or the sea below the ISS, with the time zone and local time.
 struct BelowView: View {
     var large = false
+    /// Off where the container already has the title.
+    var showsTitle = true
     @Environment(TrackerStore.self) private var store
 
     var body: some View {
         VStack(alignment: .leading, spacing: large ? 12 : 6) {
-            Text("BELOW THE ISS")
-                .font(.system(size: large ? 18 : 10, weight: .bold))
-                .foregroundStyle(.secondary)
+            if showsTitle {
+                Text("BELOW THE ISS")
+                    .font(.system(size: large ? 18 : 10, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
             switch store.below {
             case .unknown:
                 ProgressView()

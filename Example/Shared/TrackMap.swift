@@ -228,6 +228,12 @@ struct TrackMapView {
             appliedCenter = iss
             let padding = PlatformEdgeInsets(top: insets.top, left: insets.leading, bottom: insets.bottom, right: insets.trailing)
             mapView.setVisibleMapRect(rect, edgePadding: padding, animated: animated)
+            if case .world = framing, let iss {
+                // A world wide rect crosses the antimeridian, and MapKit then picks its own center. A wide screen may
+                // also not zoom out to the whole world. Centering again keeps the ISS in view, above the bottom bar.
+                let center = CLLocationCoordinate2D(latitude: iss.latitude * 0.6 - 8, longitude: iss.longitude)
+                mapView.setCenter(center, animated: false)
+            }
         }
 
         /// A rect around `center`, `latitudeSpan` by `longitudeSpan` degrees, in map points.
