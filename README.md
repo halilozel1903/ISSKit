@@ -42,7 +42,7 @@ Captured by CI from the example app, *ISS Tracker*, with live data from the Wher
 
 | Apple TV: tracker | Apple TV: ground track |
 | :---: | :---: |
-| <img src="docs/screenshots/tv-tracker.png" alt="Apple TV: full-screen satellite map following the ISS with its footprint circle, past and future ground track, and a HUD with altitude, speed, daylight or eclipse, position, and the country and time zone below" width="420"> | <img src="docs/screenshots/tv-groundtrack.png" alt="Apple TV: the world map with one orbit of past track and two orbits ahead, the subsolar point, and a bar with altitude, speed, sunlight and the place below" width="420"> |
+| <img src="docs/screenshots/tv-tracker.png" alt="Apple TV: full-screen satellite map following the ISS with its footprint circle, past and future ground track, and a HUD with altitude, speed, daylight or eclipse, position, and the country and time zone below" width="420"> | <img src="docs/screenshots/tv-groundtrack.png" alt="Apple TV: a wide map around the ISS with one orbit of past track and two orbits ahead, the subsolar point, and a bar with altitude, speed, sunlight and the place below" width="420"> |
 
 | Mac: tracker | Mac: details |
 | :---: | :---: |
